@@ -1,0 +1,1388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskHub - Micro Task Marketplace</title>
+
+<style>
+:root {
+    --primary: #5146d8;
+    --dark: #191b32;
+    --bg: #f5f6fc;
+    --white: #fff;
+    --muted: #777b91;
+    --green: #159b68;
+    --border: #e8e9f1;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--dark);
+}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer;border:0}
+header {
+    background:var(--white);
+    border-bottom:1px solid var(--border);
+    padding:17px 5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+.logo {font-size:25px;font-weight:800;color:var(--primary)}
+.logo span {color:var(--dark)}
+.header-right {display:flex;align-items:center;gap:12px}
+.role-select {
+    padding:10px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:white;
+}
+.profile {
+    background:#eeecff;
+    color:var(--primary);
+    padding:10px 14px;
+    border-radius:30px;
+    font-weight:bold;
+}
+.layout {
+    display:grid;
+    grid-template-columns:225px 1fr;
+    max-width:1450px;
+    margin:auto;
+    min-height:calc(100vh - 70px);
+}
+.sidebar {
+    background:white;
+    border-right:1px solid var(--border);
+    padding:25px 15px;
+}
+.sidebar h4 {
+    color:var(--muted);
+    margin:12px 10px 18px;
+    font-size:12px;
+    letter-spacing:1px;
+}
+.nav-btn {
+    display:block;
+    width:100%;
+    padding:13px;
+    text-align:left;
+    background:transparent;
+    border-radius:9px;
+    color:#555970;
+    margin-bottom:7px;
+    font-weight:600;
+}
+.nav-btn:hover,.nav-btn.active {
+    background:#eeecff;
+    color:var(--primary);
+}
+main {padding:30px;min-width:0}
+.page {display:none}
+.page.active {display:block}
+.heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+}
+.heading h1 {font-size:27px}
+.heading p {color:var(--muted);margin-top:7px}
+.btn {
+    background:var(--primary);
+    color:white;
+    padding:12px 18px;
+    border-radius:8px;
+    font-weight:bold;
+}
+.btn:hover {background:#3c32b7}
+.btn.secondary {background:#ecebfa;color:var(--primary)}
+.btn.green {background:var(--green)}
+.btn.danger {background:#ffe9e9;color:#d43d3d}
+.stats {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:17px;
+    margin-bottom:25px;
+}
+.stat {
+    background:white;
+    border:1px solid var(--border);
+    padding:21px;
+    border-radius:13px;
+}
+.stat .icon {font-size:24px}
+.stat h3 {font-size:27px;margin:14px 0 5px}
+.stat p {font-size:13px;color:var(--muted)}
+.panel {
+    background:white;
+    border:1px solid var(--border);
+    padding:23px;
+    border-radius:13px;
+    margin-bottom:22px;
+}
+.panel h2 {font-size:19px;margin-bottom:18px}
+.filters {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+input,select,textarea {
+    padding:12px;
+    border:1px solid #dddfea;
+    border-radius:8px;
+    background:white;
+    outline:none;
+    width:100%;
+}
+input:focus,select:focus,textarea:focus {
+    border-color:var(--primary);
+}
+.filters input {flex:1;min-width:180px}
+.filters select {width:auto;min-width:150px}
+.task-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:17px;
+}
+.task-card {
+    background:white;
+    border:1px solid var(--border);
+    padding:21px;
+    border-radius:13px;
+    transition:.2s;
+}
+.task-card:hover {
+    border-color:#aaa3f1;
+    transform:translateY(-2px);
+}
+.task-top {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+}
+.tag {
+    display:inline-block;
+    padding:6px 10px;
+    background:#efedff;
+    color:var(--primary);
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+}
+.reward {color:var(--green);font-size:20px;font-weight:bold}
+.task-card h3 {margin:17px 0 9px;font-size:18px}
+.task-card p {color:var(--muted);font-size:14px;line-height:1.6}
+.task-meta {
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:18px 0;
+    font-size:12px;
+    color:var(--muted);
+}
+.task-card .btn {width:100%}
+.form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
+.form-group {margin-bottom:16px}
+.form-group label {
+    display:block;
+    margin-bottom:8px;
+    font-weight:bold;
+    font-size:14px;
+}
+.full {grid-column:1/-1}
+textarea {resize:vertical;min-height:110px}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;min-width:600px}
+th,td {
+    text-align:left;
+    padding:15px 12px;
+    border-bottom:1px solid var(--border);
+    font-size:14px;
+}
+th {color:var(--muted);font-size:12px}
+.status {
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+    display:inline-block;
+}
+.status.available {background:#e8f8ef;color:#148451}
+.status.progress {background:#fff2dc;color:#ad7515}
+.status.pending {background:#eeeaff;color:#5146d8}
+.status.completed {background:#e1f6f1;color:#078363}
+.empty {
+    text-align:center;
+    padding:35px;
+    color:var(--muted);
+}
+.balance {
+    background:linear-gradient(130deg,#3831a8,#7669eb);
+    color:white;
+    padding:30px;
+    border-radius:15px;
+    margin-bottom:22px;
+}
+.balance h2 {font-size:36px;margin:15px 0}
+.balance p {opacity:.8}
+.progress {
+    height:8px;
+    background:#e9e8f3;
+    border-radius:20px;
+    overflow:hidden;
+}
+.progress div {
+    height:100%;
+    background:var(--primary);
+}
+footer {text-align:center;color:var(--muted);padding:25px}
+.toast {
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    background:#20213b;
+    color:white;
+    padding:15px 22px;
+    border-radius:9px;
+    display:none;
+    z-index:30;
+    max-width:90%;
+}
+@media(max-width:900px) {
+    .stats {grid-template-columns:repeat(2,1fr)}
+    .layout {grid-template-columns:175px 1fr}
+    main {padding:20px}
+}
+@media(max-width:600px) {
+    header {padding:13px;flex-wrap:wrap}
+    .logo {font-size:21px}
+    .layout {display:block}
+    .sidebar {
+        display:flex;
+        overflow-x:auto;
+        padding:10px;
+        border-right:0;
+        border-bottom:1px solid var(--border);
+        gap:5px;
+    }
+    .sidebar h4 {display:none}
+    .nav-btn {
+        width:auto;
+        white-space:nowrap;
+        margin:0;
+        padding:11px;
+        font-size:12px;
+    }
+    main {padding:16px}
+    .task-grid {grid-template-columns:1fr}
+    .stats {gap:10px}
+    .stat {padding:15px}
+    .stat h3 {font-size:22px}
+    .form-grid {grid-template-columns:1fr}
+    .full {grid-column:auto}
+    .heading h1 {font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Task<span>Hub.</span></div>
+    <div class="header-right">
+        <select class="role-select" id="roleSelect" onchange="changeRole()">
+            <option value="worker">Worker Mode</option>
+            <option value="requester">Requester Mode</option>
+        </select>
+        <div class="profile">👤 Demo User</div>
+    </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <h4>MAIN MENU</h4>
+
+    <button class="nav-btn active" onclick="showPage('dashboard',this)">🏠 Dashboard</button>
+
+    <button class="nav-btn" onclick="showPage('marketplace',this)">🔍 Marketplace</button>
+
+    <button class="nav-btn worker-only" onclick="showPage('mytasks',this)">📋 My Tasks</button>
+
+    <button class="nav-btn worker-only" onclick="showPage('earnings',this)">💰 Earnings</button>
+
+    <button class="nav-btn requester-only" onclick="showPage('posttask',this)">➕ Post a Task</button>
+
+    <button class="nav-btn requester-only" onclick="showPage('posted',this)">📦 Posted Tasks</button>
+
+</aside>
+
+<main>
+
+<!-- DASHBOARD -->
+
+<section class="page active" id="dashboard">
+
+    <div class="heading">
+        <div>
+            <h1 id="welcomeTitle">Worker Dashboard 👋</h1>
+            <p>Welcome to your TaskHub workspace.</p>
+        </div>
+        <button class="btn" onclick="showPage('marketplace')">Explore Tasks →</button>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <div class="icon">💰</div>
+            <h3 id="statMoney">$0.00</h3>
+            <p>Total Earnings</p>
+        </div>
+
+        <div class="stat">
+            <div class="icon">📋</div>
+            <h3 id="statAccepted">0</h3>
+            <p>Accepted Tasks</p>
+        </div>
+
+        <div class="stat">
+            <div class="icon">✅</div>
+            <h3 id="statCompleted">0</h3>
+            <p>Completed Tasks</p>
+        </div>
+
+        <div class="stat">
+            <div class="icon">⏳</div>
+            <h3 id="statPending">0</h3>
+            <p>Pending Review</p>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h2>📌 Recent Activity</h2>
+        <div id="recentActivity"></div>
+    </div>
+
+    <div class="panel">
+        <h2>🚀 Quick Actions</h2>
+        <button class="btn" onclick="showPage('marketplace')">Find Work</button>
+        <button class="btn secondary requester-only" onclick="showPage('posttask')">Post New Task</button>
+        <button class="btn secondary worker-only" onclick="showPage('earnings')">View Earnings</button>
+    </div>
+
+</section>
+
+
+<!-- MARKETPLACE -->
+
+<section class="page" id="marketplace">
+
+    <div class="heading">
+        <div>
+            <h1>Task Marketplace</h1>
+            <p>Discover available micro tasks and earn rewards.</p>
+        </div>
+    </div>
+
+    <div class="filters">
+        <input id="searchInput" placeholder="🔍 Search tasks..." oninput="renderTasks()">
+
+        <select id="categoryFilter" onchange="renderTasks()">
+            <option value="All">All Categories</option>
+            <option value="Data Entry">Data Entry</option>
+            <option value="Research">Research</option>
+            <option value="Writing">Writing</option>
+            <option value="Design">Design</option>
+            <option value="Survey">Survey</option>
+            <option value="Testing">Testing</option>
+        </select>
+
+        <select id="sortFilter" onchange="renderTasks()">
+            <option value="newest">Newest First</option>
+            <option value="highest">Highest Reward</option>
+            <option value="lowest">Lowest Reward</option>
+        </select>
+    </div>
+
+    <div class="task-grid" id="taskGrid"></div>
+
+</section>
+
+
+<!-- MY TASKS -->
+
+<section class="page" id="mytasks">
+
+    <div class="heading">
+        <div>
+            <h1>My Tasks</h1>
+            <p>Manage your accepted and submitted tasks.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Reward</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="myTasksBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- EARNINGS -->
+
+<section class="page" id="earnings">
+
+    <div class="heading">
+        <div>
+            <h1>My Earnings</h1>
+            <p>Track your approved task rewards.</p>
+        </div>
+    </div>
+
+    <div class="balance">
+        <p>Total Approved Earnings</p>
+        <h2 id="balanceAmount">$0.00</h2>
+        <p>Rewards from approved tasks</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <h3 id="earningCompleted">0</h3>
+            <p>Approved Tasks</p>
+        </div>
+        <div class="stat">
+            <h3 id="earningPending">0</h3>
+            <p>Awaiting Approval</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>💳 Earnings History</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task Name</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="earningHistory"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- POST TASK -->
+
+<section class="page" id="posttask">
+
+    <div class="heading">
+        <div>
+            <h1>Post a New Task</h1>
+            <p>Create a task for workers to complete.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <form id="taskForm">
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+                    <label>Task Title *</label>
+                    <input id="taskTitle" required maxlength="90" placeholder="e.g. Enter product information">
+                </div>
+
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select id="taskCategory" required>
+                        <option value="">Select Category</option>
+                        <option>Data Entry</option>
+                        <option>Research</option>
+                        <option>Writing</option>
+                        <option>Design</option>
+                        <option>Survey</option>
+                        <option>Testing</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Reward (USD) *</label>
+                    <input type="number" id="taskReward" min="0.01" max="1000" step="0.01" required placeholder="5.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Available Workers *</label>
+                    <input type="number" id="taskSlots" min="1" max="10000" required value="10">
+                </div>
+
+                <div class="form-group">
+                    <label>Estimated Time</label>
+                    <select id="taskTime">
+                        <option>5 minutes</option>
+                        <option>10 minutes</option>
+                        <option>15 minutes</option>
+                        <option>30 minutes</option>
+                        <option>1 hour</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label>Task Description *</label>
+                    <textarea id="taskDescription" required maxlength="1000" placeholder="Explain what workers need to do..."></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label>Instructions for Workers</label>
+                    <textarea id="taskInstructions" maxlength="1000" placeholder="Write step-by-step instructions..."></textarea>
+                </div>
+
+            </div>
+
+            <button class="btn" type="submit">Publish Task →</button>
+
+        </form>
+    </div>
+
+</section>
+
+
+<!-- POSTED TASKS -->
+
+<section class="page" id="posted">
+
+    <div class="heading">
+        <div>
+            <h1>My Posted Tasks</h1>
+            <p>Track your published tasks and worker submissions.</p>
+        </div>
+        <button class="btn" onclick="showPage('posttask')">+ New Task</button>
+    </div>
+
+    <div id="postedTasks"></div>
+
+</section>
+
+</main>
+</div>
+
+<footer>
+    © 2026 TaskHub. Micro Task Marketplace Demo.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+
+// ================================
+// STORAGE AND INITIAL DATA
+// ================================
+
+const STORAGE_KEY = "taskhub_marketplace_v1";
+
+const initialTasks = [
+    {
+        id:1,
+        title:"Enter Product Information",
+        category:"Data Entry",
+        reward:2.50,
+        slots:10,
+        time:"10 minutes",
+        description:"Enter product names, prices and descriptions into a spreadsheet.",
+        instructions:"Use the provided sample information and check your entries.",
+        requester:"Demo Requester",
+        status:"available",
+        worker:null,
+        submissions:[],
+        created:Date.now()
+    },
+    {
+        id:2,
+        title:"Complete a General Survey",
+        category:"Survey",
+        reward:1.50,
+        slots:15,
+        time:"5 minutes",
+        description:"Answer a short general-interest survey for research purposes.",
+        instructions:"Answer all questions honestly.",
+        requester:"Research Team",
+        status:"available",
+        worker:null,
+        submissions:[],
+        created:Date.now()-1000
+    },
+    {
+        id:3,
+        title:"Write a Short Product Review",
+        category:"Writing",
+        reward:4.00,
+        slots:5,
+        time:"15 minutes",
+        description:"Write an original review of a fictional product using the supplied description.",
+        instructions:"Write at least 100 words in clear English.",
+        requester:"Content Studio",
+        status:"available",
+        worker:null,
+        submissions:[],
+        created:Date.now()-2000
+    },
+    {
+        id:4,
+        title:"Website Usability Feedback",
+        category:"Testing",
+        reward:3.00,
+        slots:8,
+        time:"15 minutes",
+        description:"Review a sample website and share feedback about its usability.",
+        instructions:"Describe what works well and what could be improved.",
+        requester:"Demo Requester",
+        status:"available",
+        worker:null,
+        submissions:[],
+        created:Date.now()-3000
+    },
+    {
+        id:5,
+        title:"Research Five Public Topics",
+        category:"Research",
+        reward:5.00,
+        slots:4,
+        time:"30 minutes",
+        description:"Find five publicly available educational resources and summarize them.",
+        instructions:"Provide the source names and short summaries.",
+        requester:"Learning Group",
+        status:"available",
+        worker:null,
+        submissions:[],
+        created:Date.now()-4000
+    },
+    {
+        id:6,
+        title:"Create a Simple Banner Concept",
+        category:"Design",
+        reward:6.00,
+        slots:3,
+        time:"30 minutes",
+        description:"Create a simple promotional banner concept for a fictional business.",
+        instructions:"Submit a short description of your design concept.",
+        requester:"Creative Studio",
+        status:"available",
+        worker:null,
+        submissions:[],
+        created:Date.now()-5000
+    }
+];
+
+function loadData() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : {
+            tasks:initialTasks,
+            activities:[]
+        };
+    } catch(e) {
+        return {tasks:initialTasks,activities:[]};
+    }
+}
+
+let data = loadData();
+
+if(!Array.isArray(data.tasks)) data.tasks = initialTasks;
+if(!Array.isArray(data.activities)) data.activities = [];
+
+let role = "worker";
+
+function saveData() {
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+}
+
+function money(value) {
+    return "$" + Number(value).toFixed(2);
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+
+function notify(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.style.display = "block";
+
+    setTimeout(() => {
+        toast.style.display = "none";
+    },2500);
+}
+
+function addActivity(message) {
+    data.activities.unshift({
+        message,
+        time:new Date().toLocaleString()
+    });
+
+    data.activities = data.activities.slice(0,30);
+}
+
+
+// ================================
+// NAVIGATION
+// ================================
+
+function showPage(id,button) {
+
+    const target = document.getElementById(id);
+
+    if(!target) return;
+
+    document.querySelectorAll(".page").forEach(p => {
+        p.classList.remove("active");
+    });
+
+    target.classList.add("active");
+
+    document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.remove("active");
+    });
+
+    if(button) button.classList.add("active");
+
+    if(id==="dashboard") renderDashboard();
+    if(id==="marketplace") renderTasks();
+    if(id==="mytasks") renderMyTasks();
+    if(id==="earnings") renderEarnings();
+    if(id==="posted") renderPosted();
+
+    window.scrollTo(0,0);
+}
+
+
+// ================================
+// ROLE SWITCHING
+// ================================
+
+function changeRole() {
+
+    role = document.getElementById("roleSelect").value;
+
+    document.querySelectorAll(".worker-only").forEach(el => {
+        el.style.display = role==="worker" ? "" : "none";
+    });
+
+    document.querySelectorAll(".requester-only").forEach(el => {
+        el.style.display = role==="requester" ? "" : "none";
+    });
+
+    document.getElementById("welcomeTitle").textContent =
+        role==="worker" ? "Worker Dashboard 👋" : "Requester Dashboard 👋";
+
+    document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.remove("active");
+    });
+
+    document.querySelector(".nav-btn").classList.add("active");
+
+    showPage("dashboard");
+
+    notify(role==="worker" ? "Worker mode activated" : "Requester mode activated");
+}
+
+
+// ================================
+// DASHBOARD
+// ================================
+
+function renderDashboard() {
+
+    const myTasks = data.tasks.filter(t => t.worker==="Demo User");
+
+    const completed = myTasks.filter(t => t.status==="approved");
+
+    const pending = myTasks.filter(t => t.status==="submitted");
+
+    const accepted = myTasks.filter(t =>
+        t.status==="accepted" ||
+        t.status==="submitted" ||
+        t.status==="approved"
+    );
+
+    const total = completed.reduce((sum,t) => sum+t.reward,0);
+
+    document.getElementById("statMoney").textContent = money(total);
+
+    document.getElementById("statAccepted").textContent = accepted.length;
+
+    document.getElementById("statCompleted").textContent = completed.length;
+
+    document.getElementById("statPending").textContent = pending.length;
+
+    const activity = document.getElementById("recentActivity");
+
+    if(!data.activities.length) {
+        activity.innerHTML='<div class="empty">No activity yet. Start exploring tasks!</div>';
+    } else {
+        activity.innerHTML = data.activities.slice(0,6).map(a => `
+            <div style="padding:12px 0;border-bottom:1px solid #eee">
+                <b>${escapeHTML(a.message)}</b>
+                <p style="color:#888;font-size:12px;margin-top:5px">${escapeHTML(a.time)}</p>
+            </div>
+        `).join("");
+    }
+
+    if(role==="requester") {
+
+        const posted = data.tasks.filter(t => t.requester==="Demo Requester");
+
+        const submissions = posted.reduce((n,t) =>
+            n+t.submissions.length,0);
+
+        document.getElementById("statMoney").textContent = posted.length;
+        document.getElementById("statAccepted").textContent =
+            posted.reduce((n,t)=>n+t.submissions.length,0);
+        document.getElementById("statCompleted").textContent =
+            posted.reduce((n,t)=>n+t.submissions.filter(s=>s.status==="approved").length,0);
+        document.getElementById("statPending").textContent = submissions -
+            posted.reduce((n,t)=>n+t.submissions.filter(s=>s.status==="approved" || s.status==="rejected").length,0);
+    }
+
+}
+
+
+// ================================
+// MARKETPLACE
+// ================================
+
+function renderTasks() {
+
+    const search = document.getElementById("searchInput").value.toLowerCase();
+
+    const category = document.getElementById("categoryFilter").value;
+
+    const sort = document.getElementById("sortFilter").value;
+
+    let tasks = data.tasks.filter(t =>
+        t.status==="available" &&
+        t.slots>0 &&
+        (t.title+" "+t.description).toLowerCase().includes(search) &&
+        (category==="All" || t.category===category)
+    );
+
+    if(sort==="highest") tasks.sort((a,b)=>b.reward-a.reward);
+    if(sort==="lowest") tasks.sort((a,b)=>a.reward-b.reward);
+    if(sort==="newest") tasks.sort((a,b)=>b.created-a.created);
+
+    const grid = document.getElementById("taskGrid");
+
+    if(!tasks.length) {
+        grid.innerHTML='<div class="empty">No available tasks found.</div>';
+        return;
+    }
+
+    grid.innerHTML = tasks.map(t => `
+        <article class="task-card">
+
+            <div class="task-top">
+                <span class="tag">${escapeHTML(t.category)}</span>
+                <span class="reward">${money(t.reward)}</span>
+            </div>
+
+            <h3>${escapeHTML(t.title)}</h3>
+
+            <p>${escapeHTML(t.description)}</p>
+
+            <div class="task-meta">
+                <span>👤 ${escapeHTML(t.requester)}</span>
+                <span>⏱ ${escapeHTML(t.time)}</span>
+                <span>📌 ${t.slots} slots left</span>
+            </div>
+
+            <button class="btn" onclick="acceptTask(${t.id})">
+                Accept Task →
+            </button>
+
+        </article>
+    `).join("");
+
+}
+
+
+// ================================
+// ACCEPT TASK
+// ================================
+
+function acceptTask(id) {
+
+    const task = data.tasks.find(t => t.id===id);
+
+    if(!task || task.status!=="available" || task.slots<=0) {
+        notify("This task is no longer available.");
+        renderTasks();
+        return;
+    }
+
+    const alreadyAccepted = data.tasks.some(t =>
+        t.worker==="Demo User" &&
+        t.id===id
+    );
+
+    if(alreadyAccepted) {
+        notify("You already accepted this task.");
+        return;
+    }
+
+    if(!confirm("Accept this task for "+money(task.reward)+"?")) return;
+
+    task.slots--;
+
+    if(task.slots===0) task.status="filled";
+
+    task.worker="Demo User";
+
+    task.status="accepted";
+
+    addActivity("You accepted: "+task.title);
+
+    saveData();
+
+    notify("Task accepted successfully!");
+
+    renderTasks();
+
+    renderDashboard();
+
+}
+
+
+// ================================
+// SUBMIT TASK
+// ================================
+
+function submitTask(id) {
+
+    const task = data.tasks.find(t =>
+        t.id===id &&
+        t.worker==="Demo User"
+    );
+
+    if(!task || task.status!=="accepted") return;
+
+    const submission = prompt(
+        "Enter your task completion details:"
+    );
+
+    if(!submission || !submission.trim()) {
+        notify("Submission cancelled.");
+        return;
+    }
+
+    task.status="submitted";
+
+    task.submissions.push({
+        worker:"Demo User",
+        answer:submission.trim(),
+        status:"pending",
+        date:new Date().toLocaleString()
+    });
+
+    addActivity("Submitted task: "+task.title);
+
+    saveData();
+
+    notify("Task submitted for review!");
+
+    renderMyTasks();
+
+    renderDashboard();
+
+}
+
+
+// ================================
+// WORKER TASK DASHBOARD
+// ================================
+
+function renderMyTasks() {
+
+    const tasks = data.tasks.filter(t =>
+        t.worker==="Demo User"
+    );
+
+    const body = document.getElementById("myTasksBody");
+
+    if(!tasks.length) {
+        body.innerHTML='<tr><td colspan="4" class="empty">You have not accepted any tasks yet.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = tasks.map(t => {
+
+        let status = t.status;
+        let label = "In Progress";
+        let css = "progress";
+
+        if(status==="submitted") {
+            label="Awaiting Review";
+            css="pending";
+        }
+
+        if(status==="approved") {
+            label="Approved";
+            css="completed";
+        }
+
+        if(status==="rejected") {
+            label="Rejected";
+            css="available";
+        }
+
+        let action = "";
+
+        if(status==="accepted") {
+            action=`<button class="btn" onclick="submitTask(${t.id})">Submit Work</button>`;
+        }
+
+        if(status==="rejected") {
+            action=`<button class="btn" onclick="retryTask(${t.id})">Try Again</button>`;
+        }
+
+        if(status==="submitted") {
+            action="Waiting for review";
+        }
+
+        if(status==="approved") {
+            action="Payment approved";
+        }
+
+        return `
+            <tr>
+                <td><b>${escapeHTML(t.title)}</b></td>
+                <td>${money(t.reward)}</td>
+                <td><span class="status ${css}">${label}</span></td>
+                <td>${action}</td>
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+function retryTask(id) {
+
+    const task = data.tasks.find(t => t.id===id);
+
+    if(!task || task.status!=="rejected") return;
+
+    task.status="accepted";
+
+    addActivity("Task reopened: "+task.title);
+
+    saveData();
+
+    notify("You can submit the task again.");
+
+    renderMyTasks();
+}
+
+
+// ================================
+// EARNINGS DASHBOARD
+// ================================
+
+function renderEarnings() {
+
+    const tasks = data.tasks.filter(t =>
+        t.worker==="Demo User"
+    );
+
+    const approved = tasks.filter(t=>t.status==="approved");
+
+    const pending = tasks.filter(t=>t.status==="submitted");
+
+    const total = approved.reduce((n,t)=>n+t.reward,0);
+
+    document.getElementById("balanceAmount").textContent = money(total);
+
+    document.getElementById("earningCompleted").textContent = approved.length;
+
+    document.getElementById("earningPending").textContent = pending.length;
+
+    const body = document.getElementById("earningHistory");
+
+    if(!tasks.length) {
+        body.innerHTML='<tr><td colspan="3" class="empty">No earnings yet.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = tasks.map(t => {
+
+        let label = t.status==="approved" ? "Approved" :
+                    t.status==="submitted" ? "Pending" :
+                    t.status==="rejected" ? "Rejected" : "In Progress";
+
+        let css = t.status==="approved" ? "completed" :
+                  t.status==="submitted" ? "pending" : "progress";
+
+        return `
+            <tr>
+                <td>${escapeHTML(t.title)}</td>
+                <td>${money(t.reward)}</td>
+                <td><span class="status ${css}">${label}</span></td>
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+// ================================
+// REQUESTER: POST A TASK
+// ================================
+
+document.getElementById("taskForm").addEventListener("submit",function(e) {
+
+    e.preventDefault();
+
+    const title = document.getElementById("taskTitle").value.trim();
+    const category = document.getElementById("taskCategory").value;
+    const reward = Number(document.getElementById("taskReward").value);
+    const slots = Number(document.getElementById("taskSlots").value);
+    const time = document.getElementById("taskTime").value;
+    const description = document.getElementById("taskDescription").value.trim();
+    const instructions = document.getElementById("taskInstructions").value.trim();
+
+    if(!title || !category || !description ||
+       !Number.isFinite(reward) || reward<=0 ||
+       reward>1000 || !Number.isInteger(slots) ||
+       slots<1 || slots>10000) {
+        notify("Please enter valid task details.");
+        return;
+    }
+
+    const task = {
+        id:Date.now(),
+        title,
+        category,
+        reward,
+        slots,
+        time,
+        description,
+        instructions,
+        requester:"Demo Requester",
+        status:"available",
+        worker:null,
+        submissions:[],
+        created:Date.now()
+    };
+
+    data.tasks.push(task);
+
+    addActivity("You published: "+title);
+
+    saveData();
+
+    this.reset();
+
+    notify("Your task has been published!");
+
+    renderPosted();
+
+    showPage("posted");
+
+});
+
+
+// ================================
+// REQUESTER: POSTED TASKS
+// ================================
+
+function renderPosted() {
+
+    const tasks = data.tasks.filter(t =>
+        t.requester==="Demo Requester"
+    );
+
+    const container = document.getElementById("postedTasks");
+
+    if(!tasks.length) {
+        container.innerHTML='<div class="panel empty">No tasks posted yet. Create your first task!</div>';
+        return;
+    }
+
+    container.innerHTML = tasks.map(t => {
+
+        const approved = t.submissions.filter(s=>s.status==="approved").length;
+
+        const pending = t.submissions.filter(s=>s.status==="pending").length;
+
+        return `
+            <div class="panel">
+
+                <div class="task-top">
+                    <div>
+                        <span class="tag">${escapeHTML(t.category)}</span>
+                        <h2 style="margin-top:12px">${escapeHTML(t.title)}</h2>
+                    </div>
+                    <span class="reward">${money(t.reward)}</span>
+                </div>
+
+                <p style="color:#777;line-height:1.6;margin:12px 0">
+                    ${escapeHTML(t.description)}
+                </p>
+
+                <div class="task-meta">
+                    <span>Approved: ${approved}</span>
+                    <span>Awaiting review: ${pending}</span>
+                    <span>Available slots: ${t.slots}</span>
+                </div>
+
+                <h3 style="margin:20px 0 12px">Worker Submissions</h3>
+
+                ${t.submissions.length ? t.submissions.map((s,i)=>`
+
+                    <div style="background:#f7f7fc;padding:15px;border-radius:9px;margin:10px 0">
+
+                        <b>${escapeHTML(s.worker)}</b>
+
+                        <p style="margin:10px 0;line-height:1.6">
+                            ${escapeHTML(s.answer)}
+                        </p>
+
+                        <small style="color:#777">
+                            ${escapeHTML(s.date)}
+                        </small>
+
+                        <div style="margin-top:12px">
+
+                        ${s.status==="pending" ? `
+
+                            <button class="btn green" onclick="reviewSubmission(${t.id},${i},'approved')">
+                                Approve
+                            </button>
+
+                            <button class="btn danger" onclick="reviewSubmission(${t.id},${i},'rejected')">
+                                Reject
+                            </button>
+
+                        ` : `
+
+                            <span class="status ${s.status==="approved"?"completed":"available"}">
+                                ${s.status.toUpperCase()}
+                            </span>
+
+                        `}
+
+                        </div>
+
+                    </div>
+
+                `).join("") : '<p style="color:#888">No submissions yet.</p>'}
+
+            </div>
+        `;
+
+    }).join("");
+
+}
+
+
+// ================================
+// REQUESTER: REVIEW SUBMISSIONS
+// ================================
+
+function reviewSubmission(taskId,index,result) {
+
+    const task = data.tasks.find(t =>
+        t.id===taskId &&
+        t.requester==="Demo Requester"
+    );
+
+    if(!task) return;
+
+    const submission = task.submissions[index];
+
+    if(!submission || submission.status!=="pending") return;
+
+    const message = result==="approved"
+        ? "Approve this submission? The reward will be added to the worker's demo earnings."
+        : "Reject this submission? The worker can try again.";
+
+    if(!confirm(message)) return;
+
+    submission.status=result;
+
+    if(result==="approved") {
+        task.status="approved";
+        addActivity("Task approved: "+task.title);
+    } else {
+        task.status="rejected";
+        addActivity("Task submission rejected: "+task.title);
+    }
+
+    saveData();
+
+    notify(result==="approved" ? "Submission approved!" : "Submission rejected.");
+
+    renderPosted();
+
+}
+
+
+// ================================
+// INITIALIZE APP
+// ================================
+
+function initialize() {
+
+    document.getElementById("roleSelect").value="worker";
+
+    renderDashboard();
+
+    renderTasks();
+
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
